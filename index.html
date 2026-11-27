@@ -4,6 +4,36 @@
 
 <head>
 
+  <!-- Google Ads: tag global e conversões de contato -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18592466040"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'AW-18592466040');
+
+    // Delegação: funciona também nos cards gerados dinamicamente.
+    document.addEventListener('click', function(event) {
+      const link = event.target.closest('a[href]');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      let conversion;
+      if (href.startsWith('https://wa.me/') || href.startsWith('https://api.whatsapp.com/')) {
+        conversion = 'AW-18592466040/AJ62CK7T1r8dEPiIyqFF';
+      } else if (href.toLowerCase().startsWith('tel:')) {
+        conversion = 'AW-18592466040/KT8iCM_T1r8dEPiIyqFF';
+      }
+      if (!conversion) return;
+      try {
+        gtag('event', 'conversion', {send_to: conversion});
+      } catch (error) {
+        console.warn('Falha no rastreamento de conversão:', error);
+      }
+      // Não interrompe nem atrasa a abertura do contato.
+    });
+  </script>
+
+
   <meta charset="UTF-8">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
