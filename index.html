@@ -23,7 +23,7 @@
       } else if (href.toLowerCase().startsWith('tel:')) {
         conversion = 'AW-18592466040/KT8iCM_T1r8dEPiIyqFF';
       }
-      if (!conversion) return;
+      if (!conversion || location.protocol === 'file:') return;
       try {
         gtag('event', 'conversion', {send_to: conversion});
       } catch (error) {
@@ -1816,14 +1816,17 @@
 
       listEl.innerHTML = drivers.map(d => {
 
-        const cleanPhone = d.phone.replace(/\D/g, '');
-
-        const distText = (typeof d.distanceKm === 'number') ? ` (distância estimada de ${d.distanceKm.toFixed(1)} km)` : '';
-
-        const message = encodeURIComponent(`Olá ${d.name}, vi seu contato no site Reboque 24h${distText} e preciso de socorro veicular!`);
-
-        const waLink = `https://wa.me/55${cleanPhone}?text=${message}`;
-
+        const cleanPhone = String(d.phone || '').replace(/\D/g, '');
+        const internationalPhone = cleanPhone.length === 10 || cleanPhone.length === 11 ? `55${cleanPhone}` : cleanPhone;
+        const validPhone = /^55\d{10,11}$/.test(internationalPhone);
+        const locationLines = [];
+        if (userLocation?.city) locationLines.push(`📍 Estou na região de ${userLocation.city}${userLocation.region ? ` - ${userLocation.region}` : userLocation.source === 'typed-city' || userLocation.source === 'selected-city' ? ' - MG' : ''}.`);
+        if (userLocation?.source === 'gps' && Number.isFinite(userLocation.lat) && Number.isFinite(userLocation.lng)) {
+          locationLines.push(`🗺️ Minha localização no mapa: https://maps.google.com/?q=${userLocation.lat},${userLocation.lng}`);
+        }
+        const message = encodeURIComponent(['Olá! Encontrei seu contato pelo site Reboque Rápido 24h e estou precisando de um guincho.', locationLines.join('\n'), 'Você consegue me atender agora? Qual seria o valor e a previsão de chegada?'].filter(Boolean).join('\n\n'));
+        const waLink = `https://wa.me/${internationalPhone}?text=${message}`;
+        const telLink = `tel:+${internationalPhone}`;
 
 
         return `
@@ -1900,13 +1903,18 @@
 
 
 
-            <a href="${waLink}" target="\_blank" rel="noopener"
+            ${validPhone ? `
+            <div class="grid grid-cols-2 gap-2">
+              <a href="${waLink}" target="_blank" rel="noopener"
+                 class="min-w-0 py-3 px-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-lg">
+                <i data-lucide="message-square" class="w-5 h-5 shrink-0"></i> WhatsApp
+              </a>
+              <a href="${telLink}"
+                 class="min-w-0 py-3 px-2 bg-amber-400 hover:bg-amber-300 text-gray-900 text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-lg">
+                <i data-lucide="phone" class="w-5 h-5 shrink-0"></i> Ligar
+              </a>
+            </div>` : `<p class="text-sm text-gray-400">Contato indisponível</p>`}
 
-               class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-lg">
-
-              <i data-lucide="message-square" class="w-5 h-5"></i> Chamar no WhatsApp
-
-            </a>
 
           </article>
 
