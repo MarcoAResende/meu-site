@@ -1,9 +1,6 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR">
-
 <head>
-
   <!-- Google Ads: tag global e conversões de contato -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18592466040"></script>
   <script>
@@ -11,7 +8,6 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'AW-18592466040');
-
     // Delegação: funciona também nos cards gerados dinamicamente.
     document.addEventListener('click', function(event) {
       const link = event.target.closest('a[href]');
@@ -32,348 +28,1248 @@
       // Não interrompe nem atrasa a abertura do contato.
     });
   </script>
-
-
   <meta charset="UTF-8">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-
-
   <!-- Google Search Console Verification -->
-
   <meta name="google-site-verification" content="fbo-uddacvB2mIU7hJjCIEZPg5w_r8PmP-I8AsDv214" />
-
-
-
   <!-- SEO Meta Tags -->
-
   <title>Reboque & Guincho 24h em Minas Gerais | Encontre Socorro Veicular Rápido</title>
-
   <meta name="description" content="Precisa de guincho ou reboque urgente em Minas Gerais? Conecte-se instantaneamente com prestadores de socorro veicular 24h em qualquer cidade mineira.">
-
   <meta name="keywords" content="guincho 24 horas minas gerais, reboque bh, socorro veicular mg, guincho rodovia br-381 br-040">
-
   <meta name="robots" content="index, follow">
-
-
-
   <!-- OpenGraph / Social Media -->
-
   <meta property="og:title" content="Reboque 24h MG - Socorro Veicular Imediato">
-
   <meta property="og:description" content="Encontre o guincho mais próximo em qualquer cidade de Minas Gerais com contato direto via WhatsApp.">
-
   <meta property="og:type" content="website">
-
-
-
-  <!-- Tailwind CSS CDN -->
-
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Lucide Icons -->
-
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- PapaParse para leitura segura de CSV do Google Planilhas -->
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-
-
-
   <style>
-
-    .bg-accent { background-color: #facc15; }
-
-    .text-accent { color: #eab308; }
-
-    .border-accent { border-color: #facc15; }
-
-  </style>
-
-</head>
-
-<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col font-sans">
-
-
-
-  <!-- Header / Navigation -->
-
-  <header class="bg-black/90 backdrop-blur border-b border-gray-800 sticky top-0 z-50">
-
-    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-
-      <div class="flex items-center space-x-3">
-
-        <div class="bg-amber-400 p-2 rounded-lg text-black font-black flex items-center gap-2">
-
-          <i data-lucide="truck" class="w-6 h-6"></i>
-
-          <span>REBOQUE24H</span>
-
-        </div>
-
-        <span class="text-xs font-semibold px-2.5 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full">
-
-          Socorro Rápido
-
-        </span>
-
-      </div>
-
-
-
-      <div class="hidden sm:flex items-center gap-2 text-xs text-gray-400">
-
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-
-        <span>Atendimento 24h Online</span>
-
-      </div>
-
-    </div>
-
-  </header>
-
-
-
-  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-4 space-y-4">
-
-
-
-    <!-- ================= HERO & BUSCA ================= -->
-
-    <section class="bg-gradient-to-br from-gray-800 to-gray-950 border border-gray-800 p-4 md:p-6 rounded-2xl shadow-xl">
-
-      <div class="max-w-3xl">
-
-        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mb-1">
-
-          Carro quebrou? Encontre um <span class="text-amber-400">Reboque 24h</span> agora.
-
-        </h1>
-
-        <p class="text-gray-400 text-sm md:text-base mb-3">
-
-          Conecte-se diretamente com motoristas verificados perto de você. Sem intermediários, negociação rápida via WhatsApp.
-
-        </p>
-
-
-
-        <!-- Input de Localização com Autocomplete + Botão GPS -->
-
-        <div class="flex flex-col sm:flex-row gap-2">
-
-          <div class="relative flex-grow" id="search-container">
-
-            <i data-lucide="map-pin" class="w-5 h-5 absolute left-3 top-3.5 text-gray-400"></i>
-
-            <input type="text" id="search-input" autocomplete="off"
-
-                   placeholder="Digite sua cidade ou rodovia (ex: Bom Despacho, Luz, Belo Horizonte...)" 
-
-                   class="w-full pl-10 pr-9 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 transition"
-
-                   oninput="handleSearchInput()"
-
-                   onfocus="handleSearchInput()">
-
-
-
-            <!-- Botão limpar busca -->
-
-            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-3.5 text-gray-400 hover:text-white">
-
-              <i data-lucide="x" class="w-5 h-5"></i>
-
-            </button>
-
-
-
-            <!-- Lista suspensa de sugestões de cidades -->
-
-            <ul id="suggestions-list" class="hidden absolute z-40 w-full mt-1 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-gray-800">
-
-              <!-- Sugestões inseridas via JS -->
-
-            </ul>
-
-          </div>
-
-
-
-          <button id="btn-gps" onclick="useGPS()" class="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-black font-bold rounded-xl flex items-center justify-center gap-2 transition whitespace-nowrap shadow-lg">
-
-            <i data-lucide="crosshair" class="w-5 h-5"></i> Usar Meu GPS
-
-          </button>
-
-        </div>
-
-
-
-
-
-        <!-- Mensagem de status do GPS / Busca -->
-
-        <div id="gps-status" class="mt-3 text-xs font-medium hidden flex items-center gap-1.5"></div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- ================= LISTA DE MOTORISTAS ================= -->
-
-    <section class="space-y-4">
-
-      <div class="flex flex-wrap justify-between items-center gap-2">
-
-        <h2 id="list-title" class="text-xl font-bold flex items-center gap-2">
-
-          <i data-lucide="truck" class="w-5 h-5 text-amber-400"></i> Motoristas Disponíveis
-
-        </h2>
-
-        <span id="driver-count" class="text-xs bg-gray-800 px-3 py-1 rounded-full text-gray-400 border border-gray-700">Carregando...</span>
-
-      </div>
-
-
-
-      <div id="drivers-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-
-        <!-- Cards são renderizados via JS -->
-
-      </div>
-
-    </section>
-
-
-
-    <!-- ================= INDICADORES DE QUALIDADE / SEO ================= -->
-
-    <section class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center pt-6 border-t border-gray-800">
-
-      <div class="bg-gray-800/40 border border-gray-800 p-4 rounded-xl">
-
-        <p class="text-xs text-gray-400">Atendimento</p>
-
-        <p class="font-bold text-amber-400 text-sm mt-0.5">24 Horas / 7 Dias</p>
-
-      </div>
-
-      <div class="bg-gray-800/40 border border-gray-800 p-4 rounded-xl">
-
-        <p class="text-xs text-gray-400">Contatos Verificados</p>
-
-        <p class="font-bold text-amber-400 text-sm mt-0.5">100% Direto</p>
-
-      </div>
-
-      <div class="bg-gray-800/40 border border-gray-800 p-4 rounded-xl">
-
-        <p class="text-xs text-gray-400">Cobertura</p>
-
-        <p class="font-bold text-amber-400 text-sm mt-0.5">853 Cidades de MG</p>
-
-      </div>
-
-      <div class="bg-gray-800/40 border border-gray-800 p-4 rounded-xl">
-
-        <p class="text-xs text-gray-400">Taxa de Resposta</p>
-
-        <p class="font-bold text-amber-400 text-sm mt-0.5">Imediata (Zap)</p>
-
-      </div>
-
-    </section>
-
-
-
-  </main>
-
-
-
-  <footer class="bg-black border-t border-gray-800 py-6 text-center text-xs text-gray-500 mt-12">
-
-    <p>© 2026 Plataforma de Reboques 24h - Conectando motoristas e prestadores de socorro com segurança.</p>
-
-  </footer>
-
-
-
-  <!-- Lógica da Aplicação -->
-
-  <script>
-
-    // Link CSV publicado da sua planilha do Google
-
-    const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQb5VGzR0HEYJmPMknPD3wpMAlb2pSyFbZ5VzsbgBbmhZEmjzwW8r7KMw1xucLkmjf23UkRSp7PipKb/pub?gid=0&single=true&output=csv";
-
-
-
-    // Dados de reserva caso o CSV falhe
-
-    const fallbackDrivers = [
-
-      {
-
-        id: "1",
-
-        name: "Carlos Guincho 24h",
-
-        phone: "31998765432",
-
-        region: "Belo Horizonte / BR-381",
-
-        type: "Plataforma Hidráulica - Leves e Suv",
-
-        verified: true,
-
-        desc: "Atendimento ultra rápido na região de BH. Equipamento novo, socorro 24h.",
-
-        photo: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80",
-
-        lat: -19.9167,
-
-        lng: -43.9345
-
-      },
-
-      {
-
-        id: "2",
-
-        name: "Reboque Luz Resgate",
-
-        phone: "37988887777",
-
-        region: "Luz / Bom Despacho / BR-262",
-
-        type: "Reboque Asa Delta e Plataforma",
-
-        verified: true,
-
-        desc: "Atendimento ágil em Luz, Bom Despacho e região da BR-262.",
-
-        photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-
-        lat: -19.7825,
-
-        lng: -45.6842
-
+/*! tailwindcss v4.1.10 | MIT License | https://tailwindcss.com */
+@layer properties;
+:root, :host {
+  --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+  --color-red-400: #f87171;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  --color-gray-950: #030712;
+  --color-black: #000;
+  --color-white: #fff;
+  --spacing: 0.25rem;
+  --container-3xl: 48rem;
+  --container-6xl: 72rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+  --tracking-tight: -0.025em;
+  --leading-tight: 1.25;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --animate-spin: spin 1s linear infinite;
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  --default-font-family: var(--font-sans);
+  --default-mono-font-family: var(--font-mono);
+}
+*, ::after, ::before, ::backdrop, ::file-selector-button {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+html, :host {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji');
+  font-feature-settings: var(--default-font-feature-settings, normal);
+  font-variation-settings: var(--default-font-variation-settings, normal);
+  -webkit-tap-highlight-color: transparent;
+}
+hr {
+  height: 0;
+  color: inherit;
+  border-top-width: 1px;
+}
+abbr:where([title]) {
+  -webkit-text-decoration: underline dotted;
+  text-decoration: underline dotted;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+a {
+  color: inherit;
+  -webkit-text-decoration: inherit;
+  text-decoration: inherit;
+}
+b, strong {
+  font-weight: bolder;
+}
+code, kbd, samp, pre {
+  font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace);
+  font-feature-settings: var(--default-mono-font-feature-settings, normal);
+  font-variation-settings: var(--default-mono-font-variation-settings, normal);
+  font-size: 1em;
+}
+small {
+  font-size: 80%;
+}
+sub, sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+sub {
+  bottom: -0.25em;
+}
+sup {
+  top: -0.5em;
+}
+table {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
+}
+:-moz-focusring {
+  outline: auto;
+}
+progress {
+  vertical-align: baseline;
+}
+summary {
+  display: list-item;
+}
+ol, ul, menu {
+  list-style: none;
+}
+img, svg, video, canvas, audio, iframe, embed, object {
+  display: block;
+  vertical-align: middle;
+}
+img, video {
+  max-width: 100%;
+  height: auto;
+}
+button, input, select, optgroup, textarea, ::file-selector-button {
+  font: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border-radius: 0;
+  background-color: transparent;
+  opacity: 1;
+}
+:where(select:is([multiple], [size])) optgroup {
+  font-weight: bolder;
+}
+:where(select:is([multiple], [size])) optgroup option {
+  padding-inline-start: 20px;
+}
+::file-selector-button {
+  margin-inline-end: 4px;
+}
+::placeholder {
+  opacity: 1;
+}
+@supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+  ::placeholder {
+    color: currentcolor;
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, currentcolor 50%, transparent);
+    }
+  }
+}
+textarea {
+  resize: vertical;
+}
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+::-webkit-date-and-time-value {
+  min-height: 1lh;
+  text-align: inherit;
+}
+::-webkit-datetime-edit {
+  display: inline-flex;
+}
+::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+  padding-block: 0;
+}
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+button, input:where([type='button'], [type='reset'], [type='submit']), ::file-selector-button {
+  appearance: button;
+}
+::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+  height: auto;
+}
+[hidden]:where(:not([hidden='until-found'])) {
+  display: none !important;
+}
+.absolute {
+  position: absolute;
+}
+.relative {
+  position: relative;
+}
+.sticky {
+  position: sticky;
+}
+.top-0 {
+  top: calc(var(--spacing) * 0);
+}
+.top-3\.5 {
+  top: calc(var(--spacing) * 3.5);
+}
+.right-3 {
+  right: calc(var(--spacing) * 3);
+}
+.left-3 {
+  left: calc(var(--spacing) * 3);
+}
+.z-40 {
+  z-index: 40;
+}
+.z-50 {
+  z-index: 50;
+}
+.col-span-full {
+  grid-column: 1 / -1;
+}
+.mx-auto {
+  margin-inline: auto;
+}
+.mt-0\.5 {
+  margin-top: calc(var(--spacing) * 0.5);
+}
+.mt-1 {
+  margin-top: calc(var(--spacing) * 1);
+}
+.mt-3 {
+  margin-top: calc(var(--spacing) * 3);
+}
+.mt-12 {
+  margin-top: calc(var(--spacing) * 12);
+}
+.mb-1 {
+  margin-bottom: calc(var(--spacing) * 1);
+}
+.mb-2 {
+  margin-bottom: calc(var(--spacing) * 2);
+}
+.mb-3 {
+  margin-bottom: calc(var(--spacing) * 3);
+}
+.mb-4 {
+  margin-bottom: calc(var(--spacing) * 4);
+}
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.flex {
+  display: flex;
+}
+.grid {
+  display: grid;
+}
+.hidden {
+  display: none;
+}
+.inline-flex {
+  display: inline-flex;
+}
+.h-2 {
+  height: calc(var(--spacing) * 2);
+}
+.h-3 {
+  height: calc(var(--spacing) * 3);
+}
+.h-3\.5 {
+  height: calc(var(--spacing) * 3.5);
+}
+.h-4 {
+  height: calc(var(--spacing) * 4);
+}
+.h-5 {
+  height: calc(var(--spacing) * 5);
+}
+.h-6 {
+  height: calc(var(--spacing) * 6);
+}
+.h-12 {
+  height: calc(var(--spacing) * 12);
+}
+.h-20 {
+  height: calc(var(--spacing) * 20);
+}
+.max-h-60 {
+  max-height: calc(var(--spacing) * 60);
+}
+.min-h-screen {
+  min-height: 100vh;
+}
+.w-2 {
+  width: calc(var(--spacing) * 2);
+}
+.w-3 {
+  width: calc(var(--spacing) * 3);
+}
+.w-3\.5 {
+  width: calc(var(--spacing) * 3.5);
+}
+.w-4 {
+  width: calc(var(--spacing) * 4);
+}
+.w-5 {
+  width: calc(var(--spacing) * 5);
+}
+.w-6 {
+  width: calc(var(--spacing) * 6);
+}
+.w-12 {
+  width: calc(var(--spacing) * 12);
+}
+.w-20 {
+  width: calc(var(--spacing) * 20);
+}
+.w-full {
+  width: 100%;
+}
+.max-w-3xl {
+  max-width: var(--container-3xl);
+}
+.max-w-6xl {
+  max-width: var(--container-6xl);
+}
+.min-w-0 {
+  min-width: calc(var(--spacing) * 0);
+}
+.shrink-0 {
+  flex-shrink: 0;
+}
+.flex-grow {
+  flex-grow: 1;
+}
+.animate-pulse {
+  animation: var(--animate-pulse);
+}
+.animate-spin {
+  animation: var(--animate-spin);
+}
+.cursor-not-allowed {
+  cursor: not-allowed;
+}
+.cursor-pointer {
+  cursor: pointer;
+}
+.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.flex-col {
+  flex-direction: column;
+}
+.flex-wrap {
+  flex-wrap: wrap;
+}
+.items-center {
+  align-items: center;
+}
+.items-start {
+  align-items: flex-start;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.justify-center {
+  justify-content: center;
+}
+.gap-1 {
+  gap: calc(var(--spacing) * 1);
+}
+.gap-1\.5 {
+  gap: calc(var(--spacing) * 1.5);
+}
+.gap-2 {
+  gap: calc(var(--spacing) * 2);
+}
+.gap-3 {
+  gap: calc(var(--spacing) * 3);
+}
+.gap-4 {
+  gap: calc(var(--spacing) * 4);
+}
+.gap-5 {
+  gap: calc(var(--spacing) * 5);
+}
+.space-y-2 {
+  :where(& > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
+  }
+}
+.space-y-4 {
+  :where(& > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
+  }
+}
+.space-x-3 {
+  :where(& > :not(:last-child)) {
+    --tw-space-x-reverse: 0;
+    margin-inline-start: calc(calc(var(--spacing) * 3) * var(--tw-space-x-reverse));
+    margin-inline-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-x-reverse)));
+  }
+}
+.divide-y {
+  :where(& > :not(:last-child)) {
+    --tw-divide-y-reverse: 0;
+    border-bottom-style: var(--tw-border-style);
+    border-top-style: var(--tw-border-style);
+    border-top-width: calc(1px * var(--tw-divide-y-reverse));
+    border-bottom-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  }
+}
+.divide-gray-800 {
+  :where(& > :not(:last-child)) {
+    border-color: var(--color-gray-800);
+  }
+}
+.overflow-y-auto {
+  overflow-y: auto;
+}
+.rounded-2xl {
+  border-radius: var(--radius-2xl);
+}
+.rounded-full {
+  border-radius: calc(infinity * 1px);
+}
+.rounded-lg {
+  border-radius: var(--radius-lg);
+}
+.rounded-xl {
+  border-radius: var(--radius-xl);
+}
+.border {
+  border-style: var(--tw-border-style);
+  border-width: 1px;
+}
+.border-t {
+  border-top-style: var(--tw-border-style);
+  border-top-width: 1px;
+}
+.border-b {
+  border-bottom-style: var(--tw-border-style);
+  border-bottom-width: 1px;
+}
+.border-amber-400\/30 {
+  border-color: color-mix(in srgb, #fbbf24 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-amber-400) 30%, transparent);
+  }
+}
+.border-amber-400\/40 {
+  border-color: color-mix(in srgb, #fbbf24 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-amber-400) 40%, transparent);
+  }
+}
+.border-amber-500\/20 {
+  border-color: color-mix(in srgb, #f59e0b 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-amber-500) 20%, transparent);
+  }
+}
+.border-emerald-500\/30 {
+  border-color: color-mix(in srgb, #10b981 30%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-emerald-500) 30%, transparent);
+  }
+}
+.border-gray-700 {
+  border-color: var(--color-gray-700);
+}
+.border-gray-700\/70 {
+  border-color: color-mix(in srgb, #374151 70%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-gray-700) 70%, transparent);
+  }
+}
+.border-gray-800 {
+  border-color: var(--color-gray-800);
+}
+.bg-amber-400 {
+  background-color: var(--color-amber-400);
+}
+.bg-amber-400\/10 {
+  background-color: color-mix(in srgb, #fbbf24 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-amber-400) 10%, transparent);
+  }
+}
+.bg-amber-500\/10 {
+  background-color: color-mix(in srgb, #f59e0b 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-amber-500) 10%, transparent);
+  }
+}
+.bg-black {
+  background-color: var(--color-black);
+}
+.bg-black\/90 {
+  background-color: color-mix(in srgb, #000 90%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-black) 90%, transparent);
+  }
+}
+.bg-emerald-500 {
+  background-color: var(--color-emerald-500);
+}
+.bg-emerald-500\/15 {
+  background-color: color-mix(in srgb, #10b981 15%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-emerald-500) 15%, transparent);
+  }
+}
+.bg-emerald-600 {
+  background-color: var(--color-emerald-600);
+}
+.bg-gray-800 {
+  background-color: var(--color-gray-800);
+}
+.bg-gray-800\/20 {
+  background-color: color-mix(in srgb, #1f2937 20%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-gray-800) 20%, transparent);
+  }
+}
+.bg-gray-800\/40 {
+  background-color: color-mix(in srgb, #1f2937 40%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-gray-800) 40%, transparent);
+  }
+}
+.bg-gray-800\/70 {
+  background-color: color-mix(in srgb, #1f2937 70%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-gray-800) 70%, transparent);
+  }
+}
+.bg-gray-900 {
+  background-color: var(--color-gray-900);
+}
+.bg-gradient-to-br {
+  --tw-gradient-position: to bottom right in oklab;
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+.from-gray-800 {
+  --tw-gradient-from: var(--color-gray-800);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.to-gray-950 {
+  --tw-gradient-to: var(--color-gray-950);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+}
+.object-cover {
+  object-fit: cover;
+}
+.object-center {
+  object-position: center;
+}
+.p-2 {
+  padding: calc(var(--spacing) * 2);
+}
+.p-4 {
+  padding: calc(var(--spacing) * 4);
+}
+.p-5 {
+  padding: calc(var(--spacing) * 5);
+}
+.px-2 {
+  padding-inline: calc(var(--spacing) * 2);
+}
+.px-2\.5 {
+  padding-inline: calc(var(--spacing) * 2.5);
+}
+.px-3 {
+  padding-inline: calc(var(--spacing) * 3);
+}
+.px-4 {
+  padding-inline: calc(var(--spacing) * 4);
+}
+.px-5 {
+  padding-inline: calc(var(--spacing) * 5);
+}
+.py-0\.5 {
+  padding-block: calc(var(--spacing) * 0.5);
+}
+.py-1 {
+  padding-block: calc(var(--spacing) * 1);
+}
+.py-2\.5 {
+  padding-block: calc(var(--spacing) * 2.5);
+}
+.py-3 {
+  padding-block: calc(var(--spacing) * 3);
+}
+.py-4 {
+  padding-block: calc(var(--spacing) * 4);
+}
+.py-6 {
+  padding-block: calc(var(--spacing) * 6);
+}
+.py-12 {
+  padding-block: calc(var(--spacing) * 12);
+}
+.pt-6 {
+  padding-top: calc(var(--spacing) * 6);
+}
+.pr-9 {
+  padding-right: calc(var(--spacing) * 9);
+}
+.pl-10 {
+  padding-left: calc(var(--spacing) * 10);
+}
+.text-center {
+  text-align: center;
+}
+.font-sans {
+  font-family: var(--font-sans);
+}
+.text-2xl {
+  font-size: var(--text-2xl);
+  line-height: var(--tw-leading, var(--text-2xl--line-height));
+}
+.text-base {
+  font-size: var(--text-base);
+  line-height: var(--tw-leading, var(--text-base--line-height));
+}
+.text-sm {
+  font-size: var(--text-sm);
+  line-height: var(--tw-leading, var(--text-sm--line-height));
+}
+.text-xl {
+  font-size: var(--text-xl);
+  line-height: var(--tw-leading, var(--text-xl--line-height));
+}
+.text-xs {
+  font-size: var(--text-xs);
+  line-height: var(--tw-leading, var(--text-xs--line-height));
+}
+.leading-tight {
+  --tw-leading: var(--leading-tight);
+  line-height: var(--leading-tight);
+}
+.font-black {
+  --tw-font-weight: var(--font-weight-black);
+  font-weight: var(--font-weight-black);
+}
+.font-bold {
+  --tw-font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-bold);
+}
+.font-extrabold {
+  --tw-font-weight: var(--font-weight-extrabold);
+  font-weight: var(--font-weight-extrabold);
+}
+.font-medium {
+  --tw-font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-medium);
+}
+.font-semibold {
+  --tw-font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-semibold);
+}
+.tracking-tight {
+  --tw-tracking: var(--tracking-tight);
+  letter-spacing: var(--tracking-tight);
+}
+.whitespace-nowrap {
+  white-space: nowrap;
+}
+.text-amber-300 {
+  color: var(--color-amber-300);
+}
+.text-amber-400 {
+  color: var(--color-amber-400);
+}
+.text-black {
+  color: var(--color-black);
+}
+.text-emerald-400 {
+  color: var(--color-emerald-400);
+}
+.text-gray-100 {
+  color: var(--color-gray-100);
+}
+.text-gray-200 {
+  color: var(--color-gray-200);
+}
+.text-gray-300 {
+  color: var(--color-gray-300);
+}
+.text-gray-400 {
+  color: var(--color-gray-400);
+}
+.text-gray-500 {
+  color: var(--color-gray-500);
+}
+.text-gray-600 {
+  color: var(--color-gray-600);
+}
+.text-gray-900 {
+  color: var(--color-gray-900);
+}
+.text-red-400 {
+  color: var(--color-red-400);
+}
+.text-white {
+  color: var(--color-white);
+}
+.placeholder-gray-500 {
+  &::placeholder {
+    color: var(--color-gray-500);
+  }
+}
+.opacity-70 {
+  opacity: 70%;
+}
+.shadow-2xl {
+  --tw-shadow: 0 25px 50px -12px var(--tw-shadow-color, rgb(0 0 0 / 0.25));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.shadow-lg {
+  --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.shadow-md {
+  --tw-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 2px 4px -2px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.shadow-xl {
+  --tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.backdrop-blur {
+  --tw-backdrop-blur: blur(8px);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+}
+.transition {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, visibility, content-visibility, overlay, pointer-events;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+.duration-200 {
+  --tw-duration: 200ms;
+  transition-duration: 200ms;
+}
+.hover\:border-amber-400\/50 {
+  &:hover {
+    @media (hover: hover) {
+      border-color: color-mix(in srgb, #fbbf24 50%, transparent);
+      @supports (color: color-mix(in lab, red, red)) {
+        border-color: color-mix(in oklab, var(--color-amber-400) 50%, transparent);
       }
-
+    }
+  }
+}
+.hover\:bg-amber-300 {
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-amber-300);
+    }
+  }
+}
+.hover\:bg-amber-400 {
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-amber-400);
+    }
+  }
+}
+.hover\:bg-emerald-500 {
+  &:hover {
+    @media (hover: hover) {
+      background-color: var(--color-emerald-500);
+    }
+  }
+}
+.hover\:text-black {
+  &:hover {
+    @media (hover: hover) {
+      color: var(--color-black);
+    }
+  }
+}
+.hover\:text-white {
+  &:hover {
+    @media (hover: hover) {
+      color: var(--color-white);
+    }
+  }
+}
+.focus\:border-amber-400 {
+  &:focus {
+    border-color: var(--color-amber-400);
+  }
+}
+.focus\:outline-none {
+  &:focus {
+    --tw-outline-style: none;
+    outline-style: none;
+  }
+}
+.sm\:flex {
+  @media (width >= 40rem) {
+    display: flex;
+  }
+}
+.sm\:flex-row {
+  @media (width >= 40rem) {
+    flex-direction: row;
+  }
+}
+.md\:grid-cols-2 {
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.md\:grid-cols-4 {
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.md\:p-6 {
+  @media (width >= 48rem) {
+    padding: calc(var(--spacing) * 6);
+  }
+}
+.md\:text-3xl {
+  @media (width >= 48rem) {
+    font-size: var(--text-3xl);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
+  }
+}
+.md\:text-base {
+  @media (width >= 48rem) {
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+  }
+}
+.lg\:grid-cols-3 {
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-space-x-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-divide-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-gradient-position {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-via {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-to {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-stops {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-via-stops {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --tw-gradient-via-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --tw-gradient-to-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-backdrop-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-duration {
+  syntax: "*";
+  inherits: false;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
+      --tw-space-y-reverse: 0;
+      --tw-space-x-reverse: 0;
+      --tw-divide-y-reverse: 0;
+      --tw-border-style: solid;
+      --tw-gradient-position: initial;
+      --tw-gradient-from: #0000;
+      --tw-gradient-via: #0000;
+      --tw-gradient-to: #0000;
+      --tw-gradient-stops: initial;
+      --tw-gradient-via-stops: initial;
+      --tw-gradient-from-position: 0%;
+      --tw-gradient-via-position: 50%;
+      --tw-gradient-to-position: 100%;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-backdrop-blur: initial;
+      --tw-backdrop-brightness: initial;
+      --tw-backdrop-contrast: initial;
+      --tw-backdrop-grayscale: initial;
+      --tw-backdrop-hue-rotate: initial;
+      --tw-backdrop-invert: initial;
+      --tw-backdrop-opacity: initial;
+      --tw-backdrop-saturate: initial;
+      --tw-backdrop-sepia: initial;
+      --tw-duration: initial;
+    }
+  }
+}
+/* Reserva durante a consulta inicial, sem espaço extra após a resposta. */
+#drivers-list[data-loading] {min-height: 480px} @media(min-width:768px){#drivers-list[data-loading]{min-height:240px}}
+    .bg-accent { background-color: #facc15; }
+    .text-accent { color: #eab308; }
+    .border-accent { border-color: #facc15; }
+  </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col font-sans">
+  <!-- Header / Navigation -->
+  <header class="bg-black/90 backdrop-blur border-b border-gray-800 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="bg-amber-400 p-2 rounded-lg text-black font-black flex items-center gap-2">
+          <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></svg>
+          <span>REBOQUE24H</span>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full">
+          Socorro Rápido
+        </span>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-xs text-gray-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Atendimento 24h Online</span>
+      </div>
+    </div>
+  </header>
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-4 space-y-4">
+    <!-- ================= HERO & BUSCA ================= -->
+    <section class="bg-gradient-to-br from-gray-800 to-gray-950 border border-gray-800 p-4 md:p-6 rounded-2xl shadow-xl">
+      <div class="max-w-3xl">
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mb-1">
+          Carro quebrou? Encontre um <span class="text-amber-400">Reboque 24h</span> agora.
+        </h1>
+        <p class="text-gray-400 text-sm md:text-base mb-3">
+          Conecte-se diretamente com motoristas verificados perto de você. Sem intermediários, negociação rápida via WhatsApp.
+        </p>
+        <!-- Input de Localização com Autocomplete + Botão GPS -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-grow" id="search-container">
+            <svg class="w-5 h-5 absolute left-3 top-3.5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <input type="text" id="search-input" autocomplete="off"
+                   placeholder="Digite sua cidade ou rodovia (ex: Bom Despacho, Luz, Belo Horizonte...)" 
+                   class="w-full pl-10 pr-9 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 transition"
+                   oninput="handleSearchInput()"
+                   onfocus="handleSearchInput()">
+            <!-- Botão limpar busca -->
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-3.5 text-gray-400 hover:text-white">
+              <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+            </button>
+            <!-- Lista suspensa de sugestões de cidades -->
+            <ul id="suggestions-list" class="hidden absolute z-40 w-full mt-1 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-gray-800">
+              <!-- Sugestões inseridas via JS -->
+            </ul>
+          </div>
+          <button id="btn-gps" onclick="useGPS()" class="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-black font-bold rounded-xl flex items-center justify-center gap-2 transition whitespace-nowrap shadow-lg">
+            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg> Usar Meu GPS
+          </button>
+        </div>
+        <!-- Mensagem de status do GPS / Busca -->
+        <div id="gps-status" class="mt-3 text-xs font-medium hidden flex items-center gap-1.5"></div>
+      </div>
+    </section>
+    <!-- ================= LISTA DE MOTORISTAS ================= -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <h2 id="list-title" class="text-xl font-bold flex items-center gap-2">
+          <svg class="w-5 h-5 text-amber-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></svg> Motoristas Disponíveis
+        </h2>
+        <span id="driver-count" class="text-xs bg-gray-800 px-3 py-1 rounded-full text-gray-400 border border-gray-700">Carregando...</span>
+      </div>
+      <div id="drivers-list" data-loading class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Cards são renderizados via JS -->
+      </div>
+    </section>
+    <!-- ================= INDICADORES DE QUALIDADE / SEO ================= -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center pt-6 border-t border-gray-800">
+      <div class="bg-gray-800/40 border border-gray-800 p-4 rounded-xl">
+        <p class="text-xs text-gray-400">Atendimento</p>
+        <p class="font-bold text-amber-400 text-sm mt-0.5">24 Horas / 7 Dias</p>
+      </div>
+      <div class="bg-gray-800/40 border border-gray-800 p-4 rounded-xl">
+        <p class="text-xs text-gray-400">Contatos Verificados</p>
+        <p class="font-bold text-amber-400 text-sm mt-0.5">100% Direto</p>
+      </div>
+      <div class="bg-gray-800/40 border border-gray-800 p-4 rounded-xl">
+        <p class="text-xs text-gray-400">Cobertura</p>
+        <p class="font-bold text-amber-400 text-sm mt-0.5">853 Cidades de MG</p>
+      </div>
+      <div class="bg-gray-800/40 border border-gray-800 p-4 rounded-xl">
+        <p class="text-xs text-gray-400">Taxa de Resposta</p>
+        <p class="font-bold text-amber-400 text-sm mt-0.5">Imediata (Zap)</p>
+      </div>
+    </section>
+  </main>
+  <footer class="bg-black border-t border-gray-800 py-6 text-center text-xs text-gray-500 mt-12">
+    <p>© 2026 Plataforma de Reboques 24h - Conectando motoristas e prestadores de socorro com segurança.</p>
+  </footer>
+  <!-- Lógica da Aplicação -->
+  <script>
+    // Link CSV publicado da sua planilha do Google
+    const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQb5VGzR0HEYJmPMknPD3wpMAlb2pSyFbZ5VzsbgBbmhZEmjzwW8r7KMw1xucLkmjf23UkRSp7PipKb/pub?gid=0&single=true&output=csv";
+    // Dados de reserva caso o CSV falhe
+    const fallbackDrivers = [
+      {
+        id: "1",
+        name: "Carlos Guincho 24h",
+        phone: "31998765432",
+        region: "Belo Horizonte / BR-381",
+        type: "Plataforma Hidráulica - Leves e Suv",
+        verified: true,
+        desc: "Atendimento ultra rápido na região de BH. Equipamento novo, socorro 24h.",
+        photo: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&auto=format&fit=crop&q=80",
+        lat: -19.9167,
+        lng: -43.9345
+      },
+      {
+        id: "2",
+        name: "Reboque Luz Resgate",
+        phone: "37988887777",
+        region: "Luz / Bom Despacho / BR-262",
+        type: "Reboque Asa Delta e Plataforma",
+        verified: true,
+        desc: "Atendimento ágil em Luz, Bom Despacho e região da BR-262.",
+        photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+        lat: -19.7825,
+        lng: -45.6842
+      }
     ];
-
-
-
     // Mapa fixo de coordenadas de referência para cálculo imediato de proximidade por cidade
-
     const mgCityCoords = {
       "abadia dos dourados": {"lat": -18.4831, "lng": -47.3916},
       "abaete": {"lat": -19.1551, "lng": -45.4444},
@@ -1229,593 +2125,273 @@
       "volta grande": {"lat": -21.7671, "lng": -42.5375},
       "wenceslau braz": {"lat": -22.5368, "lng": -45.3626},
     };
-
-
-
     const baseLocations = [
-
       "Belo Horizonte", "Contagem", "Betim", "Bom Despacho", "Luz", "Uberlândia", "Juiz de Fora",
-
       "Montes Claros", "Uberaba", "Governador Valadares", "Ipatinga", "Sete Lagoas",
-
       "Divinópolis", "Santa Luzia", "Ibirité", "Poços de Caldas", "Patos de Minas",
-
       "Pouso Alegre", "Teófilo Otoni", "Barbacena", "Sabará", "Varginha",
-
       "Conselheiro Lafaiete", "Vespasiano", "Itabira", "Araguari", "Passos",
-
       "Ubá", "Coronel Fabriciano", "Muriaé", "Nova Lima", "Ituiutaba", "Araxá",
-
       "Lavras", "Itajubá", "Itaúna", "Pará de Minas", "Paracatu", "Caratinga",
-
       "Nova Serrana", "São João del Rei", "Patrocínio", "Timóteo", "Manhuaçu",
-
       "Unaí", "Curvelo", "Alfenas", "João Monlevade", "Três Corações", "Viçosa",
-
       "Cataguases", "Ouro Preto", "Janaúba", "São Sebastião do Paraíso", "Januária",
-
       "Formiga", "Esmeraldas", "Pedro Leopoldo", "Lagoa Santa", "Mariana", "Frutal",
-
       "Ponte Nova", "Três Pontas", "São Francisco", "Pirapora", "Campo Belo",
-
       "Leopoldina", "Congonhas", "Guaxupé", "Lagoa da Prata", "Itabirito",
-
       "Bocaiúva", "Diamantina", "João Pinheiro", "São Lourenço", "Santos Dumont",
-
       "Caeté", "Santa Rita do Sapucaí", "Visconde do Rio Branco", "Machado",
-
       "Oliveira", "Salinas", "Andradas", "Brumadinho", "Nanuque", "Arcos",
-
       "Ouro Branco", "Várzea da Palma", "Capelinha", "Matozinhos", "Extrema",
-
       "BR-381", "BR-040", "BR-262", "BR-116", "BR-050", "BR-452", "Anel Rodoviário"
-
     ];
-
-
-
     let allDrivers = [];
-
     // Municípios incorporados ao HTML: sugestões disponíveis mesmo sem a API do IBGE.
-    const cityNamesFromCoords = Object.keys(mgCityCoords).map(name =>
-      name.replace(/\b\p{L}/gu, char => char.toLocaleUpperCase('pt-BR'))
-    );
+    const cityNamesFromCoords = ["Abadia dos Dourados","Abaeté","Abre Campo","Acaiaca","Açucena","Água Boa","Água Comprida","Aguanil","Águas Formosas","Águas Vermelhas","Aimorés","Aiuruoca","Alagoa","Albertina","Além Paraíba","Alfenas","Alfredo Vasconcelos","Almenara","Alpercata","Alpinópolis","Alterosa","Alto Caparaó","Alto Jequitibá","Alto Rio Doce","Alvarenga","Alvinópolis","Alvorada de Minas","Amparo do Serra","Andradas","Andrelândia","Angelândia","Antônio Carlos","Antônio Dias","Antônio Prado de Minas","Araçaí","Aracitaba","Araçuaí","Araguari","Arantina","Araponga","Araporã","Arapuá","Araújos","Araxá","Arceburgo","Arcos","Areado","Argirita","Aricanduva","Arinos","Astolfo Dutra","Ataléia","Augusto de Lima","Baependi","Baldim","Bambuí","Bandeira","Bandeira do Sul","Barão de Cocais","Barão de Monte Alto","Barbacena","Barra Longa","Barroso","Bela Vista de Minas","Belmiro Braga","Belo Horizonte","Belo Oriente","Belo Vale","Berilo","Berizal","Bertópolis","Betim","Bias Fortes","Bicas","Biquinhas","Boa Esperança","Bocaina de Minas","Bocaiúva","Bom Despacho","Bom Jardim de Minas","Bom Jesus da Penha","Bom Jesus do Amparo","Bom Jesus do Galho","Bom Repouso","Bom Sucesso","Bonfim","Bonfinópolis de Minas","Bonito de Minas","Borda da Mata","Botelhos","Botumirim","Brás Pires","Brasilândia de Minas","Brasília de Minas","Braúnas","Brazópolis","Brumadinho","Bueno Brandão","Buenópolis","Bugre","Buritis","Buritizeiro","Cabeceira Grande","Cabo Verde","Cachoeira da Prata","Cachoeira de Minas","Cachoeira de Pajeú","Cachoeira Dourada","Caetanópolis","Caeté","Caiana","Cajuri","Caldas","Camacho","Camanducaia","Cambuí","Cambuquira","Campanário","Campanha","Campestre","Campina Verde","Campo Azul","Campo Belo","Campo do Meio","Campo Florido","Campos Altos","Campos Gerais","Cana Verde","Canaã","Canápolis","Candeias","Cantagalo","Caparaó","Capela Nova","Capelinha","Capetinga","Capim Branco","Capinópolis","Capitão Andrade","Capitão Enéas","Capitólio","Caputira","Caraí","Caranaíba","Carandaí","Carangola","Caratinga","Carbonita","Careaçu","Carlos Chagas","Carmésia","Carmo da Cachoeira","Carmo da Mata","Carmo de Minas","Carmo do Cajuru","Carmo do Paranaíba","Carmo do Rio Claro","Carmópolis de Minas","Carneirinho","Carrancas","Carvalhópolis","Carvalhos","Casa Grande","Cascalho Rico","Cássia","Cataguases","Catas Altas","Catas Altas da Noruega","Catuji","Catuti","Caxambu","Cedro do Abaeté","Central de Minas","Centralina","Chácara","Chalé","Chapada do Norte","Chapada Gaúcha","Chiador","Cipotânea","Claraval","Claro dos Poções","Cláudio","Coimbra","Coluna","Comendador Gomes","Comercinho","Conceição da Aparecida","Conceição da Barra de Minas","Conceição das Alagoas","Conceição das Pedras","Conceição de Ipanema","Conceição do Mato Dentro","Conceição do Pará","Conceição do Rio Verde","Conceição dos Ouros","Cônego Marinho","Confins","Congonhal","Congonhas","Congonhas do Norte","Conquista","Conselheiro Lafaiete","Conselheiro Pena","Consolação","Contagem","Coqueiral","Coração de Jesus","Cordisburgo","Cordislândia","Corinto","Coroaci","Coromandel","Coronel Fabriciano","Coronel Murta","Coronel Pacheco","Coronel Xavier Chaves","Córrego Danta","Córrego do Bom Jesus","Córrego Fundo","Córrego Novo","Couto de Magalhães de Minas","Crisólita","Cristais","Cristália","Cristiano Otoni","Cristina","Crucilândia","Cruzeiro da Fortaleza","Cruzília","Cuparaque","Curral de Dentro","Curvelo","Datas","Delfim Moreira","Delfinópolis","Delta","Descoberto","Desterro de Entre Rios","Desterro do Melo","Diamantina","Diogo de Vasconcelos","Dionísio","Divinésia","Divino","Divino das Laranjeiras","Divinolândia de Minas","Divinópolis","Divisa Alegre","Divisa Nova","Divisópolis","Dom Bosco","Dom Cavati","Dom Joaquim","Dom Silvério","Dom Viçoso","Dona Eusébia","Dores de Campos","Dores de Guanhães","Dores do Indaiá","Dores do Turvo","Doresópolis","Douradoquara","Durandé","Elói Mendes","Engenheiro Caldas","Engenheiro Navarro","Entre Folhas","Entre Rios de Minas","Ervália","Esmeraldas","Espera Feliz","Espinosa","Espírito Santo do Dourado","Estiva","Estrela Dalva","Estrela do Indaiá","Estrela do Sul","Eugenópolis","Ewbank da Câmara","Extrema","Fama","Faria Lemos","Felício dos Santos","Felisburgo","Felixlândia","Fernandes Tourinho","Ferros","Fervedouro","Florestal","Formiga","Formoso","Fortaleza de Minas","Fortuna de Minas","Francisco Badaró","Francisco Dumont","Francisco Sá","Franciscópolis","Frei Gaspar","Frei Inocêncio","Frei Lagonegro","Fronteira","Fronteira dos Vales","Fruta de Leite","Frutal","Funilândia","Galiléia","Gameleiras","Glaucilândia","Goiabeira","Goianá","Gonçalves","Gonzaga","Gouveia","Governador Valadares","Grão Mogol","Grupiara","Guanhães","Guapé","Guaraciaba","Guaraciama","Guaranésia","Guarani","Guarará","Guarda-Mor","Guaxupé","Guidoval","Guimarânia","Guiricema","Gurinhatã","Heliodora","Iapu","Ibertioga","Ibiá","Ibiaí","Ibiracatu","Ibiraci","Ibirité","Ibitiúra de Minas","Ibituruna","Icaraí de Minas","Igarapé","Igaratinga","Iguatama","Ijaci","Ilicínea","Imbé de Minas","Inconfidentes","Indaiabira","Indianópolis","Ingaí","Inhapim","Inhaúma","Inimutaba","Ipaba","Ipanema","Ipatinga","Ipiaçu","Ipuiúna","Iraí de Minas","Itabira","Itabirinha","Itabirito","Itacambira","Itacarambi","Itaguara","Itaipé","Itajubá","Itamarandiba","Itamarati de Minas","Itambacuri","Itambé do Mato Dentro","Itamogi","Itamonte","Itanhandu","Itanhomi","Itaobim","Itapagipe","Itapecerica","Itapeva","Itatiaiuçu","Itaú de Minas","Itaúna","Itaverava","Itinga","Itueta","Ituiutaba","Itumirim","Iturama","Itutinga","Jaboticatubas","Jacinto","Jacuí","Jacutinga","Jaguaraçu","Jaíba","Jampruca","Janaúba","Januária","Japaraíba","Japonvar","Jeceaba","Jenipapo de Minas","Jequeri","Jequitaí","Jequitibá","Jequitinhonha","Jesuânia","Joaíma","Joanésia","João Monlevade","João Pinheiro","Joaquim Felício","Jordânia","José Gonçalves de Minas","José Raydan","Josenópolis","Juatuba","Juiz de Fora","Juramento","Juruaia","Juvenília","Ladainha","Lagamar","Lagoa da Prata","Lagoa dos Patos","Lagoa Dourada","Lagoa Formosa","Lagoa Grande","Lagoa Santa","Lajinha","Lambari","Lamim","Laranjal","Lassance","Lavras","Leandro Ferreira","Leme do Prado","Leopoldina","Liberdade","Lima Duarte","Limeira do Oeste","Lontra","Luisburgo","Luislândia","Luminárias","Luz","Machacalis","Machado","Madre de Deus de Minas","Malacacheta","Mamonas","Manga","Manhuaçu","Manhumirim","Mantena","Mar de Espanha","Maravilhas","Maria da Fé","Mariana","Marilac","Mário Campos","Maripá de Minas","Marliéria","Marmelópolis","Martinho Campos","Martins Soares","Mata Verde","Materlândia","Mateus Leme","Mathias Lobato","Matias Barbosa","Matias Cardoso","Matipó","Mato Verde","Matozinhos","Matutina","Medeiros","Medina","Mendes Pimentel","Mercês","Mesquita","Minas Novas","Minduri","Mirabela","Miradouro","Miraí","Miravânia","Moeda","Moema","Monjolos","Monsenhor Paulo","Montalvânia","Monte Alegre de Minas","Monte Azul","Monte Belo","Monte Carmelo","Monte Formoso","Monte Santo de Minas","Monte Sião","Montes Claros","Montezuma","Morada Nova de Minas","Morro da Garça","Morro do Pilar","Munhoz","Muriaé","Mutum","Muzambinho","Nacip Raydan","Nanuque","Naque","Natalândia","Natércia","Nazareno","Nepomuceno","Ninheira","Nova Belém","Nova Era","Nova Lima","Nova Módica","Nova Ponte","Nova Porteirinha","Nova Resende","Nova Serrana","Nova União","Novo Cruzeiro","Novo Oriente de Minas","Novorizonte","Olaria","Olhos d'Água","Olímpio Noronha","Oliveira","Oliveira Fortes","Onça de Pitangui","Oratórios","Orizânia","Ouro Branco","Ouro Fino","Ouro Preto","Ouro Verde de Minas","Padre Carvalho","Padre Paraíso","Pai Pedro","Paineiras","Pains","Paiva","Palma","Palmópolis","Papagaios","Pará de Minas","Paracatu","Paraguaçu","Paraisópolis","Paraopeba","Passa Quatro","Passa Tempo","Passa-Vinte","Passabém","Passos","Patis","Patos de Minas","Patrocínio","Patrocínio do Muriaé","Paula Cândido","Paulistas","Pavão","Peçanha","Pedra Azul","Pedra Bonita","Pedra do Anta","Pedra do Indaiá","Pedra Dourada","Pedralva","Pedras de Maria da Cruz","Pedrinópolis","Pedro Leopoldo","Pedro Teixeira","Pequeri","Pequi","Perdigão","Perdizes","Perdões","Periquito","Pescador","Piau","Piedade de Caratinga","Piedade de Ponte Nova","Piedade do Rio Grande","Piedade dos Gerais","Pimenta","Pingo-d'Água","Pintópolis","Piracema","Pirajuba","Piranga","Piranguçu","Piranguinho","Pirapetinga","Pirapora","Piraúba","Pitangui","Piumhi","Planura","Poço Fundo","Poços de Caldas","Pocrane","Pompéu","Ponte Nova","Ponto Chique","Ponto dos Volantes","Porteirinha","Porto Firme","Poté","Pouso Alegre","Pouso Alto","Prados","Prata","Pratápolis","Pratinha","Presidente Bernardes","Presidente Juscelino","Presidente Kubitschek","Presidente Olegário","Prudente de Morais","Quartel Geral","Queluzito","Raposos","Raul Soares","Recreio","Reduto","Resende Costa","Resplendor","Ressaquinha","Riachinho","Riacho dos Machados","Ribeirão das Neves","Ribeirão Vermelho","Rio Acima","Rio Casca","Rio do Prado","Rio Doce","Rio Espera","Rio Manso","Rio Novo","Rio Paranaíba","Rio Pardo de Minas","Rio Piracicaba","Rio Pomba","Rio Preto","Rio Vermelho","Ritápolis","Rochedo de Minas","Rodeiro","Romaria","Rosário da Limeira","Rubelita","Rubim","Sabará","Sabinópolis","Sacramento","Salinas","Salto da Divisa","Santa Bárbara","Santa Bárbara do Leste","Santa Bárbara do Monte Verde","Santa Bárbara do Tugúrio","Santa Cruz de Minas","Santa Cruz de Salinas","Santa Cruz do Escalvado","Santa Efigênia de Minas","Santa Fé de Minas","Santa Helena de Minas","Santa Juliana","Santa Luzia","Santa Margarida","Santa Maria de Itabira","Santa Maria do Salto","Santa Maria do Suaçuí","Santa Rita de Caldas","Santa Rita de Ibitipoca","Santa Rita de Jacutinga","Santa Rita de Minas","Santa Rita do Itueto","Santa Rita do Sapucaí","Santa Rosa da Serra","Santa Vitória","Santana da Vargem","Santana de Cataguases","Santana de Pirapama","Santana do Deserto","Santana do Garambéu","Santana do Jacaré","Santana do Manhuaçu","Santana do Paraíso","Santana do Riacho","Santana dos Montes","Santo Antônio do Amparo","Santo Antônio do Aventureiro","Santo Antônio do Grama","Santo Antônio do Itambé","Santo Antônio do Jacinto","Santo Antônio do Monte","Santo Antônio do Retiro","Santo Antônio do Rio Abaixo","Santo Hipólito","Santos Dumont","São Bento Abade","São Brás do Suaçuí","São Domingos das Dores","São Domingos do Prata","São Félix de Minas","São Francisco","São Francisco de Paula","São Francisco de Sales","São Francisco do Glória","São Geraldo","São Geraldo da Piedade","São Geraldo do Baixio","São Gonçalo do Abaeté","São Gonçalo do Pará","São Gonçalo do Rio Abaixo","São Gonçalo do Rio Preto","São Gonçalo do Sapucaí","São Gotardo","São João Batista do Glória","São João da Lagoa","São João da Mata","São João da Ponte","São João das Missões","São João del Rei","São João do Manhuaçu","São João do Manteninha","São João do Oriente","São João do Pacuí","São João do Paraíso","São João Evangelista","São João Nepomuceno","São Joaquim de Bicas","São José da Barra","São José da Lapa","São José da Safira","São José da Varginha","São José do Alegre","São José do Divino","São José do Goiabal","São José do Jacuri","São José do Mantimento","São Lourenço","São Miguel do Anta","São Pedro da União","São Pedro do Suaçuí","São Pedro dos Ferros","São Romão","São Roque de Minas","São Sebastião da Bela Vista","São Sebastião da Vargem Alegre","São Sebastião do Anta","São Sebastião do Maranhão","São Sebastião do Oeste","São Sebastião do Paraíso","São Sebastião do Rio Preto","São Sebastião do Rio Verde","São Thomé das Letras","São Tiago","São Tomás de Aquino","São Vicente de Minas","Sapucaí-Mirim","Sardoá","Sarzedo","Sem-Peixe","Senador Amaral","Senador Cortes","Senador Firmino","Senador José Bento","Senador Modestino Gonçalves","Senhora de Oliveira","Senhora do Porto","Senhora dos Remédios","Sericita","Seritinga","Serra Azul de Minas","Serra da Saudade","Serra do Salitre","Serra dos Aimorés","Serrania","Serranópolis de Minas","Serranos","Serro","Sete Lagoas","Setubinha","Silveirânia","Silvianópolis","Simão Pereira","Simonésia","Sobrália","Soledade de Minas","Tabuleiro","Taiobeiras","Taparuba","Tapira","Tapiraí","Taquaraçu de Minas","Tarumirim","Teixeiras","Teófilo Otoni","Timóteo","Tiradentes","Tiros","Tocantins","Tocos do Moji","Toledo","Tombos","Três Corações","Três Marias","Três Pontas","Tumiritinga","Tupaciguara","Turmalina","Turvolândia","Ubá","Ubaí","Ubaporanga","Uberaba","Uberlândia","Umburatiba","Unaí","União de Minas","Uruana de Minas","Urucânia","Urucuia","Vargem Alegre","Vargem Bonita","Vargem Grande do Rio Pardo","Varginha","Varjão de Minas","Várzea da Palma","Varzelândia","Vazante","Verdelândia","Veredinha","Veríssimo","Vermelho Novo","Vespasiano","Viçosa","Vieiras","Virgem da Lapa","Virgínia","Virginópolis","Virgolândia","Visconde do Rio Branco","Volta Grande","Wenceslau Braz"];
     let availableSuggestions = [...new Set([...baseLocations, ...cityNamesFromCoords])];
-
     let userLocation = null;
-
-
-
     function normalizeText(text) {
-
       if (!text) return "";
-
       return String(text)
-
         .normalize("NFD")
-
         .replace(/[\u0300-\u036f]/g, "")
-
         .toLowerCase()
-
         .trim();
-
     }
-
-
-
     function calculateDistanceKm(lat1, lon1, lat2, lon2) {
-
       if (isNaN(lat1) || isNaN(lon1) || isNaN(lat2) || isNaN(lon2)) return null;
-
       const R = 6371;
-
       const dLat = (lat2 - lat1) * Math.PI / 180;
-
       const dLon = (lon2 - lon1) * Math.PI / 180;
-
       const a = 
-
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-
         Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-
         Math.sin(dLon / 2) * Math.sin(dLon / 2);
-
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
       return R * c;
-
     }
-
-
-
-    async function loadAllMinasGeraisCities() {
-
-      const set = new Set(availableSuggestions);
-
-      try {
-
-        const response = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/MG/municipios");
-
-        if (response.ok) {
-
-          const municipalities = await response.json();
-
-          municipalities.forEach(m => {
-
-            if (m && m.nome) set.add(m.nome.trim());
-
-          });
-
-        }
-
-      } catch (err) {
-
-        console.warn("Aviso ao carregar municípios do IBGE:", err);
-
-      }
-
-      availableSuggestions = Array.from(new Map(Array.from(set).map(name => [normalizeText(name), name])).values()).sort((a, b) => a.localeCompare(b, "pt-BR"));
-
+    function loadAllMinasGeraisCities() {
+      availableSuggestions = Array.from(new Map(availableSuggestions.map(name => [normalizeText(name), name])).values()).sort((a,b)=>a.localeCompare(b,"pt-BR"));
     }
-
-
-
-    function loadDriversData() {
-
+    const CACHE_KEY = 'reboque-parceiros-v5';
+    const CACHE_TTL = 120000;
+    function showDrivers(data) {
+      allDrivers = data;
+      mergeDriverRegionsToSuggestions();
+      document.getElementById('drivers-list').removeAttribute('data-loading');
+      filterDrivers();
+    }
+    function loadPapa() {
+      return new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js';
+        script.async=true; script.onload=resolve; script.onerror=reject;
+        document.head.appendChild(script);
+      });
+    }
+    async function loadDriversData() {
+      let cached = null;
+      try { const entry=JSON.parse(sessionStorage.getItem(CACHE_KEY));
+        if(entry && Date.now()-entry.time < CACHE_TTL && Array.isArray(entry.data)) {cached=entry.data; showDrivers(cached);}
+      } catch (_) {}
+      try { await loadPapa(); } catch(err) { if(!cached) showDrivers(fallbackDrivers); return; }
       if (!GOOGLE_SHEET_CSV_URL) {
-
         allDrivers = fallbackDrivers;
-
         mergeDriverRegionsToSuggestions();
-
         renderClientCards(allDrivers);
-
         return;
-
       }
-
-
-
       Papa.parse(GOOGLE_SHEET_CSV_URL, {
-
         download: true,
-
         header: true,
-
         skipEmptyLines: true,
-
         complete: function(results) {
-
           if (results.data && results.data.length > 0) {
-
             allDrivers = results.data.map((row, index) => ({
-
               id: row.id || String(index + 1),
-
               name: row.nome || "Motorista Parceiro",
-
               phone: row.telefone || "",
-
               region: row.regiao || "",
-
               type: row.tipo || "Reboque Geral",
-
               verified: normalizeText(row.verificado) === "sim",
-
               desc: row.descricao || "Disponível para atendimento imediato.",
-
-              photo: row.foto || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150",
-
+              photo: row.foto || "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22%3E%3Crect width=%2280%22 height=%2280%22 fill=%22%23374151%22/%3E%3Ccircle cx=%2240%22 cy=%2228%22 r=%2214%22 fill=%22%239ca3af%22/%3E%3Cpath d=%22M12 80v-8a28 28 0 0 1 56 0v8%22 fill=%22%239ca3af%22/%3E%3C/svg%3E",
               lat: parseFloat(String(row.latitude || "").replace(",", ".")),
-
               lng: parseFloat(String(row.longitude || "").replace(",", "."))
-
             })).filter(d => d.name && d.phone);
-
           } else {
-
             allDrivers = fallbackDrivers;
-
           }
-
-          mergeDriverRegionsToSuggestions();
-
-          renderClientCards(allDrivers);
-
+          if (results.data && results.data.length > 0) { try {sessionStorage.setItem(CACHE_KEY,JSON.stringify({time:Date.now(),data:allDrivers}));} catch (_) {} }
+          showDrivers(allDrivers);
         },
-
         error: function(err) {
-
           console.error("Erro ao carregar planilha:", err);
-
-          allDrivers = fallbackDrivers;
-
-          mergeDriverRegionsToSuggestions();
-
-          renderClientCards(allDrivers);
-
+          if (!cached) showDrivers(fallbackDrivers);
         }
-
       });
-
     }
-
-
-
     function mergeDriverRegionsToSuggestions() {
-
       const set = new Set(availableSuggestions);
-
       allDrivers.forEach(d => {
-
         if (d.region) {
-
           const parts = d.region.split(/[,**\/**]|\be\b/i);
-
           parts.forEach(p => {
-
             const clean = p.trim();
-
             if (clean.length > 2) set.add(clean);
-
           });
-
         }
-
       });
-
       availableSuggestions = Array.from(new Map(Array.from(set).map(name => [normalizeText(name), name])).values()).sort((a, b) => a.localeCompare(b, "pt-BR"));
-
     }
-
-
-
-
-
     function handleSearchInput() {
-
       hideGpsStatus();
-
       const input = document.getElementById('search-input');
-
       const clearBtn = document.getElementById('clear-search-btn');
-
       const suggestionsEl = document.getElementById('suggestions-list');
-
       const rawValue = input.value;
-
       const query = normalizeText(rawValue);
-
-
-
       if (rawValue.length > 0) {
-
         clearBtn.classList.remove('hidden');
-
       } else {
-
         clearBtn.classList.add('hidden');
-
         userLocation = null;
-
       }
-
-
-
       // Ao editar manualmente a cidade, não reutilizar coordenadas GPS de outra busca.
-
       if (userLocation && (userLocation.source === 'gps' || userLocation.source === 'ip')) {
-
         userLocation = null;
-
       }
-
-
-
       // Se o que foi digitado corresponde a uma cidade com coordenadas conhecidas, define o ponto central
-
       if (mgCityCoords[query]) {
-
         userLocation = {
-
           lat: mgCityCoords[query].lat,
-
           lng: mgCityCoords[query].lng,
-
           source: 'typed-city',
-
           city: rawValue
-
         };
-
       } else {
-
         // Se limpou ou mudou para algo sem coordenada exata prévia, mantém se for GPS, senão anula
-
         if (userLocation && userLocation.source === 'typed-city') {
-
           userLocation = null;
-
         }
-
       }
-
-
-
       if (query.length >= 1) {
-
         const startsWithMatches = [];
-
         const containsMatches = [];
-
-
-
         for (const loc of availableSuggestions) {
-
           const normLoc = normalizeText(loc);
-
           if (normLoc.startsWith(query)) {
-
             startsWithMatches.push(loc);
-
           } else if (normLoc.includes(query)) {
-
             containsMatches.push(loc);
-
           }
-
         }
-
-
-
         const matches = [...startsWithMatches, ...containsMatches].slice(0, 15);
-
-
-
         if (matches.length > 0) {
-
           suggestionsEl.innerHTML = matches.map(loc => {
-
             const safeLoc = loc.replace(/'/g, "\\'");
-
             return `
-
               <li onclick="selectSuggestion('${safeLoc}')" 
-
                   class="px-4 py-2.5 text-sm text-gray-200 hover:bg-amber-400 hover:text-black cursor-pointer flex items-center gap-2 transition">
-
-                <i data-lucide="map-pin" class="w-4 h-4 opacity-70 shrink-0"></i>
-
+                <svg class="w-4 h-4 opacity-70 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span>${loc}</span>
-
               </li>
-
             `;
-
           }).join('');
-
           suggestionsEl.classList.remove('hidden');
-
-          if (window.lucide) lucide.createIcons();
-
         } else {
-
           suggestionsEl.classList.add('hidden');
-
         }
-
       } else {
-
         suggestionsEl.classList.add('hidden');
-
       }
-
-
-
       filterDrivers();
-
     }
-
-
-
     function selectSuggestion(locationName) {
-
       hideGpsStatus();
-
       const input = document.getElementById('search-input');
-
       input.value = locationName;
-
       document.getElementById('suggestions-list').classList.add('hidden');
-
       document.getElementById('clear-search-btn').classList.remove('hidden');
-
-
-
       const normName = normalizeText(locationName);
-
       if (mgCityCoords[normName]) {
-
         userLocation = {
-
           lat: mgCityCoords[normName].lat,
-
           lng: mgCityCoords[normName].lng,
-
           source: 'selected-city',
-
           city: locationName
-
         };
-
       } else {
-
         userLocation = null;
-
       }
-
-
-
       filterDrivers();
-
     }
-
-
-
-
-
     function clearSearch() {
-
       hideGpsStatus();
-
       const input = document.getElementById('search-input');
-
       input.value = "";
-
       userLocation = null;
-
       document.getElementById('suggestions-list').classList.add('hidden');
-
       document.getElementById('clear-search-btn').classList.add('hidden');
-
-
-
       filterDrivers();
-
     }
-
-
-
     document.addEventListener('click', (e) => {
-
       const container = document.getElementById('search-container');
-
       if (container && !container.contains(e.target)) {
-
         document.getElementById('suggestions-list').classList.add('hidden');
-
       }
-
     });
-
-
-
     // ================= ORDENAÇÃO POR PROXIMIDADE GEOGRÁFICA (KM) =================
-
     function filterDrivers() {
-
       const query = normalizeText(document.getElementById('search-input').value);
-
-
-
       // Se tivermos coordenadas de referência (seja por GPS ou por cidade digitada/selecionada),
-
       // ordenamos TODOS os motoristas por proximidade real em quilômetros!
-
       if (userLocation) {
-
         let filtered = allDrivers.map(d => {
-
           const dist = calculateDistanceKm(userLocation.lat, userLocation.lng, d.lat, d.lng);
-
           return { ...d, distanceKm: dist };
-
         }).sort((a, b) => {
-
           if (a.distanceKm === null) return 1;
-
           if (b.distanceKm === null) return -1;
-
           return a.distanceKm - b.distanceKm;
-
         });
-
-
-
         const titleText = userLocation.city ? ` de ${userLocation.city}` : " de Você";
-
-        document.getElementById('list-title').innerHTML = `<i data-lucide="navigation" class="w-5 h-5 text-emerald-400"></i> Motoristas Mais Próximos${titleText}`;
-
+        document.getElementById('list-title').innerHTML = `<svg class="w-5 h-5 text-emerald-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2Z"/></svg> Motoristas Mais Próximos${titleText}`;
         renderClientCards(filtered);
-
         return;
-
       }
-
-
-
       // Caso contrário, se for busca livre por texto sem cidade mapeada:
-
-      document.getElementById('list-title').innerHTML = `<i data-lucide="truck" class="w-5 h-5 text-amber-400"></i> Motoristas Disponíveis`;
-
-
-
+      document.getElementById('list-title').innerHTML = `<svg class="w-5 h-5 text-amber-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></svg> Motoristas Disponíveis`;
       let filtered = allDrivers.filter(d => 
-
         normalizeText(d.name).includes(query) ||
-
         normalizeText(d.region).includes(query) ||
-
         normalizeText(d.type).includes(query)
-
       );
-
-
-
       // Garante que nunca fique vazio: se a busca não retornar exato, exibe todos os motoristas
-
       if (filtered.length === 0 && query !== "") {
-
         filtered = [...allDrivers];
-
       }
-
-
-
       renderClientCards(filtered);
-
     }
-
-
-
+    function optimizedPhoto(photo) {
+      try { const url=new URL(photo); if(url.hostname==='drive.google.com' && url.pathname==='/thumbnail') {url.searchParams.set('sz','w240'); return url.href;} } catch (_) {}
+      return photo;
+    }
     function renderClientCards(drivers) {
-
       const listEl = document.getElementById('drivers-list');
-
       const countEl = document.getElementById('driver-count');
-
       countEl.innerText = `${drivers.length} prestador(es) disponível(is)`;
-
-
-
       if (drivers.length === 0) {
-
         listEl.innerHTML = `
-
           <div class="col-span-full py-12 text-center text-gray-500 bg-gray-800/20 rounded-2xl border border-gray-800">
-
-            <i data-lucide="search-x" class="w-12 h-12 mx-auto mb-2 text-gray-600"></i>
-
+            <svg class="w-12 h-12 mx-auto mb-2 text-gray-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M8 8l6 6m0-6-6 6"/></svg>
             <p class="font-medium text-gray-300">Nenhum guincho encontrado para essa busca.</p>
-
             <p class="text-xs mt-1">Tente limpar a busca ou clicar em "Usar Meu GPS".</p>
-
           </div>
-
         `;
-
-        if (window.lucide) lucide.createIcons();
-
         return;
-
       }
-
-
-
-      listEl.innerHTML = drivers.map(d => {
-
+      listEl.innerHTML = drivers.map((d, index) => {
         const cleanPhone = String(d.phone || '').replace(/\D/g, '');
         const internationalPhone = cleanPhone.length === 10 || cleanPhone.length === 11 ? `55${cleanPhone}` : cleanPhone;
         const validPhone = /^55\d{10,11}$/.test(internationalPhone);
@@ -1827,536 +2403,241 @@
         const message = encodeURIComponent(['Olá! Encontrei seu contato pelo site Reboque Rápido 24h e estou precisando de um guincho.', locationLines.join('\n'), 'Você consegue me atender agora? Qual seria o valor e a previsão de chegada?'].filter(Boolean).join('\n\n'));
         const waLink = `https://wa.me/${internationalPhone}?text=${message}`;
         const telLink = `tel:+${internationalPhone}`;
-
-
         return `
-
           <article class="bg-gray-800/70 border border-gray-700/70 rounded-2xl p-5 flex flex-col justify-between hover:border-amber-400/50 transition duration-200 shadow-md">
-
             <div>
-
               <div class="flex items-start justify-between gap-3 mb-3">
-
                 <div class="flex items-center space-x-3">
-
-                  <img src="${d.photo}" alt="${d.name}" width="80" height="80" decoding="async" 
-
-                       onerror="this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'"
-
+                  <img src="${optimizedPhoto(d.photo)}" alt="${d.name}" width="80" height="80" decoding="async" loading="${index < 2 ? 'eager' : 'lazy'}" 
+                       onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22%3E%3Crect width=%2280%22 height=%2280%22 fill=%22%23374151%22/%3E%3Ccircle cx=%2240%22 cy=%2228%22 r=%2214%22 fill=%22%239ca3af%22/%3E%3Cpath d=%22M12 80v-8a28 28 0 0 1 56 0v8%22 fill=%22%239ca3af%22/%3E%3C/svg%3E'"
                        class="w-20 h-20 rounded-xl object-cover object-center border border-amber-400/40 shrink-0">
-
                   <div>
-
                     <h3 class="font-bold text-white text-base leading-tight">${d.name}</h3>
-
                     <p class="text-xs text-amber-400 font-medium flex items-center gap-1 mt-0.5">
-
-                      <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i> ${d.region}
-
+                      <svg class="w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> ${d.region}
                     </p>
-
                   </div>
-
                 </div>
-
               </div>
-
-
-
               <div class="flex flex-wrap gap-2 mb-3">
-
                 ${d.verified ? `
-
                   <span class="inline-flex items-center gap-1 bg-amber-400/10 text-amber-400 border border-amber-400/30 text-xs px-2.5 py-0.5 rounded-full font-semibold">
-
-                    <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Verificado
-
+                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> Verificado
                   </span>
-
                 ` : ''}
-
-
-
                 ${typeof d.distanceKm === 'number' ? `
-
                   <span class="inline-flex items-center gap-1 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs px-2.5 py-0.5 rounded-full font-semibold">
-
-                    <i data-lucide="navigation" class="w-3 h-3"></i> A aprox. ${d.distanceKm.toFixed(1)} km
-
+                    <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2Z"/></svg> A aprox. ${d.distanceKm.toFixed(1)} km
                   </span>
-
                 ` : ''}
-
               </div>
-
-
-
               <div class="space-y-2 text-xs text-gray-300 mb-4">
-
                 <p><span class="text-gray-400">Equipamento:</span> ${d.type}</p>
-
                 <p class="text-gray-400 line-clamp-2">${d.desc}</p>
-
               </div>
-
             </div>
-
-
-
             ${validPhone ? `
             <div class="grid grid-cols-2 gap-2">
               <a href="${waLink}" target="_blank" rel="noopener"
                  class="min-w-0 py-3 px-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-lg">
-                <i data-lucide="message-square" class="w-5 h-5 shrink-0"></i> WhatsApp
+                <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg> WhatsApp
               </a>
               <a href="${telLink}"
                  class="min-w-0 py-3 px-2 bg-amber-400 hover:bg-amber-300 text-gray-900 text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-lg">
-                <i data-lucide="phone" class="w-5 h-5 shrink-0"></i> Ligar
+                <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2.1L9 11a16 16 0 0 0 4 4l1.2-1.1a2 2 0 0 1 2.1-.6l3 .7a2 2 0 0 1 2.7 2.9Z"/></svg> Ligar
               </a>
             </div>` : `<p class="text-sm text-gray-400">Contato indisponível</p>`}
-
-
           </article>
-
         `;
-
       }).join('');
-
-
-
-      if (window.lucide) lucide.createIcons();
-
     }
-
-
-
     // ================= LOCALIZAÇÃO GPS =================
-
     let locationRequestInProgress = false;
-
-
-
     function hideGpsStatus() {
-
       document.getElementById("gps-status").classList.add("hidden");
-
     }
-
-
-
     function setGpsStatus(message, type = "info") {
-
       const status = document.getElementById('gps-status');
-
       const styles = { info: "text-amber-400", success: "text-emerald-400", warning: "text-amber-300", error: "text-red-400" };
-
+      const statusIcons = {"truck": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M1 3h15v13H1zM16 8h4l3 3v5h-7\"/><circle cx=\"5.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"18.5\" cy=\"18\" r=\"2.5\"/></svg>", "map-pin": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>", "x": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m18 6-12 12M6 6l12 12\"/></svg>", "crosshair": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 2v4m0 12v4M2 12h4m12 0h4\"/></svg>", "navigation": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 11 19-9-9 19-2-8-8-2Z\"/></svg>", "search-x": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35M8 8l6 6m0-6-6 6\"/></svg>", "check-circle": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m8 12 3 3 5-6\"/></svg>", "message-square": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z\"/></svg>", "phone": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2.1L9 11a16 16 0 0 0 4 4l1.2-1.1a2 2 0 0 1 2.1-.6l3 .7a2 2 0 0 1 2.7 2.9Z\"/></svg>", "loader-2": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a9 9 0 1 1-9-9\"/></svg>", "alert-triangle": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z\"/><path d=\"M12 9v4m0 4h.01\"/></svg>", "check-circle-2": "<svg class=\"w-4 h-4 shrink-0\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m8 12 3 3 5-6\"/></svg>"};
       const icons = { info: "loader-2", success: "check-circle-2", warning: "map-pin", error: "alert-triangle" };
-
       status.className = `mt-3 text-xs font-medium flex items-center gap-1.5 ${styles[type] || styles.info}`;
-
-      status.innerHTML = `<i data-lucide="${icons[type] || icons.info}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
-
+      status.innerHTML = `${statusIcons[icons[type] || icons.info]}<span>${message}</span>`;
       status.classList.remove('hidden');
-
-      if (window.lucide) lucide.createIcons();
-
     }
-
-
-
     function setGpsButtonLoading(loading) {
-
       const btn = document.getElementById('btn-gps');
-
       btn.disabled = loading;
-
       btn.classList.toggle('opacity-70', loading);
-
       btn.classList.toggle('cursor-not-allowed', loading);
-
       btn.innerHTML = loading
-
-        ? `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Localizando...`
-
-        : `<i data-lucide="crosshair" class="w-5 h-5"></i> Usar Meu GPS`;
-
-      if (window.lucide) lucide.createIcons();
-
+        ? `<svg class="w-5 h-5 animate-spin" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"/></svg> Localizando...`
+        : `<svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg> Usar Meu GPS`;
     }
-
-
-
     function applyUserLocation(latitude, longitude, source, details = {}) {
-
       userLocation = {
-
         lat: Number(latitude), lng: Number(longitude), source,
-
         accuracy: Number.isFinite(details.accuracy) ? details.accuracy : null,
-
         city: details.city || "", region: details.region || ""
-
       };
-
-
-
       const searchInput = document.getElementById('search-input');
-
       const clearBtn = document.getElementById('clear-search-btn');
-
       const placeName = [details.city, details.region].filter(Boolean).join(" - ");
-
       document.getElementById('suggestions-list').classList.add('hidden');
-
-
-
       if (details.city) {
-
         searchInput.value = details.city;
-
       } else if (placeName) {
-
         searchInput.value = placeName;
-
       } else {
-
         searchInput.value = "Localização atual (GPS)";
-
       }
-
-
-
       clearBtn.classList.remove('hidden');
-
-
-
       filterDrivers();
-
-      if (window.lucide) lucide.createIcons();
-
     }
-
-
-
     async function fetchWithTimeout(url, timeoutMs = 7000) {
-
       const controller = new AbortController();
-
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-
       try {
-
         return await fetch(url, { signal: controller.signal, headers: { "Accept": "application/json" } });
-
       } finally {
-
         clearTimeout(timer);
-
       }
-
     }
-
-
-
     // Converte as coordenadas em nome do município, com serviço alternativo.
-
     async function reverseGeocode(latitude, longitude) {
-
       const providers = [
-
         async () => {
-
           const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&localityLanguage=pt`;
-
           const response = await fetchWithTimeout(url, 6500);
-
           if (!response.ok) throw new Error(`BigDataCloud HTTP ${response.status}`);
-
           const data = await response.json();
-
           // city pode ser uma localidade menor; preferir o município quando informado.
-
           const municipality = (data.localityInfo?.administrative || [])
-
             .find(item => /municipality|município|municipio/i.test(item.description || ""));
-
           return {
-
             city: municipality?.name || data.city || data.locality || "",
-
             region: data.principalSubdivision || ""
-
           };
-
         },
-
         async () => {
-
           const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}&zoom=10&addressdetails=1&accept-language=pt-BR`;
-
           const response = await fetchWithTimeout(url, 6500);
-
           if (!response.ok) throw new Error(`OpenStreetMap HTTP ${response.status}`);
-
           const data = await response.json();
-
           const address = data.address || {};
-
           return {
-
             city: address.municipality || address.city || address.town || address.village || "",
-
             region: address.state || ""
-
           };
-
         }
-
       ];
-
-
-
       for (const provider of providers) {
-
         try {
-
           const place = await provider();
-
           if (place.city) return place;
-
         } catch (error) {
-
           console.warn("Serviço de identificação da cidade indisponível:", error);
-
         }
-
       }
-
       return { city: "", region: "" };
-
     }
-
-
-
     async function handleLocationSuccess(position) {
-
       const latitude = position.coords.latitude;
-
       const longitude = position.coords.longitude;
-
       const accuracy = position.coords.accuracy;
-
+      userLocation = {lat:latitude,lng:longitude,source:"gps",accuracy,city:"",region:""};
+      filterDrivers();
       const place = await reverseGeocode(latitude, longitude);
-
-
-
       applyUserLocation(latitude, longitude, "gps", { accuracy, city: place.city, region: place.region });
-
       setGpsButtonLoading(false);
-
-
-
       if (place.city) {
-
         setGpsStatus("Localização identificada. Veja quais os reboques mais perto de você.", "success");
-
       } else {
-
         hideGpsStatus();
-
       }
-
       locationRequestInProgress = false;
-
     }
-
-
-
     async function getLocationByIP() {
-
       const providers = [
-
         async () => {
-
           const response = await fetchWithTimeout("https://ipwho.is/", 6000);
-
           const data = await response.json();
-
           if (!response.ok || data.success === false || !Number.isFinite(Number(data.latitude)) || !Number.isFinite(Number(data.longitude))) throw new Error("Resposta inválida do ipwho.is");
-
           return { lat: Number(data.latitude), lng: Number(data.longitude), city: data.city || "", region: data.region || "" };
-
         },
-
         async () => {
-
           const response = await fetchWithTimeout("https://ipapi.co/json/", 6000);
-
           const data = await response.json();
-
           if (!response.ok || data.error || !Number.isFinite(Number(data.latitude)) || !Number.isFinite(Number(data.longitude))) throw new Error("Resposta inválida do ipapi.co");
-
           return { lat: Number(data.latitude), lng: Number(data.longitude), city: data.city || "", region: data.region || data.region_code || "" };
-
         }
-
       ];
-
-
-
       for (const provider of providers) {
-
         try { return await provider(); }
-
         catch (error) { console.warn("Provedor de localização por IP falhou:", error); }
-
       }
-
       throw new Error("Os provedores de localização por IP não responderam.");
-
     }
-
-
-
     async function tryIPFallback(reason) {
-
       hideGpsStatus();
-
       try {
-
         const location = await getLocationByIP();
-
         applyUserLocation(location.lat, location.lng, "ip", { city: location.city, region: location.region });
-
         setGpsButtonLoading(false);
-
         if (location.city) {
-
           setGpsStatus("Localização identificada. Veja quais os reboques mais perto de você.", "success");
-
         } else {
-
           hideGpsStatus();
-
         }
-
       } catch (error) {
-
         console.error("Falha nos métodos automáticos de localização:", reason, error);
-
         setGpsButtonLoading(false);
-
         setGpsStatus("Não foi possível identificar sua localização. Digite sua cidade na busca.", "error");
-
       } finally {
-
         locationRequestInProgress = false;
-
       }
-
     }
-
-
-
     function useGPS() {
-
       if (locationRequestInProgress) return;
-
       locationRequestInProgress = true;
-
       setGpsButtonLoading(true);
-
       hideGpsStatus();
-
-
-
       if (!window.isSecureContext) {
-
         tryIPFallback("O site não está em HTTPS");
-
         return;
-
       }
-
       if (!("geolocation" in navigator)) {
-
         tryIPFallback("Navegador sem suporte à Geolocation API");
-
         return;
-
       }
-
-
-
       navigator.geolocation.getCurrentPosition(
-
         handleLocationSuccess,
-
         async (error) => {
-
           console.warn("Tentativa principal de localização falhou:", error);
-
-
-
           if (error.code === error.PERMISSION_DENIED) {
-
             await tryIPFallback("Permissão de localização negada");
-
             return;
-
           }
-
-
-
           hideGpsStatus();
-
           navigator.geolocation.getCurrentPosition(
-
             handleLocationSuccess,
-
             async (secondError) => {
-
               console.warn("Tentativa alternativa do navegador falhou:", secondError);
-
               await tryIPFallback(secondError);
-
             },
-
             { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 }
-
           );
-
         },
-
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-
       );
-
     }
-
-
-
     function failGPS(error) {
-
       tryIPFallback(error);
-
     }
-
-
-
     document.addEventListener('DOMContentLoaded', () => {
-
-      if (window.lucide) lucide.createIcons();
-
       loadAllMinasGeraisCities();
-
       loadDriversData();
-
     });
-
   </script>
-
 </body>
-
 </html>
-
