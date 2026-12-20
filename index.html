@@ -2173,9 +2173,140 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     function loadAllMinasGeraisCities() {
       availableSuggestions = Array.from(new Map(availableSuggestions.map(name => [normalizeText(name), name])).values()).sort((a,b)=>a.localeCompare(b,"pt-BR"));
     }
-    const CACHE_KEY = 'reboque-parceiros-v5';
+    // ================= GOOGLE ANALYTICS 4 (V6) =================
+    // A tag existente do Google Ads já tem o GA4 como destino.
+    // Envia estes eventos apenas ao GA4, sem importar novas conversões no Ads.
+    const GA4_ID = 'G-5REQVG73CL';
+    const analyticsCities = new Map(cityNamesFromCoords.map(name => [normalizeText(name), name]));
+    const UNKNOWN = 'nao_identificada';
+    let analyticsSource = 'loading';
+    let analyticsCards = [];
+    let analyticsIds = new Map();
+    let lastSearchKey = '';
+    let searchTimer = null;
+    let gpsResolvingCity = false;
+
+    function analyticsEvent(name, params = {}) {
+      if (window.location.protocol === 'file:' || typeof gtag !== 'function') return;
+      try {
+        gtag('event', name, { ...params, send_to: GA4_ID });
+      } catch (_) {
+        // O Analytics nunca pode interromper a navegação ou a busca.
+      }
+    }
+    function analyticsCity(value) {
+      return analyticsCities.get(normalizeText(value)) || UNKNOWN;
+    }
+    function customerCity() {
+      if (!userLocation) return UNKNOWN;
+      if (userLocation.source === 'gps' || userLocation.source === 'ip') {
+        const state = normalizeText(userLocation.region);
+        if (!['mg', 'minas gerais', 'br-mg'].includes(state)) return UNKNOWN;
+      }
+      return analyticsCity(userLocation.city);
+    }
+    function searchMethod() {
+      if (!userLocation) return 'sem_localizacao';
+      if (userLocation.source === 'gps') return 'gps';
+      if (userLocation.source === 'ip') return 'ip';
+      return 'cidade';
+    }
+    // IDs curtos, explícitos e exclusivos da planilha; nunca telefone, CPF ou nome.
+    // Não usamos a numeração automática baseada na posição da linha.
+    function analyticsPartnerId(value) {
+      const id = String(value || '').trim();
+      return /^(?:[0-9]{1,6}|GR[-_]?[0-9]{1,6})$/i.test(id)
+        ? 'parceiro_' + id.toUpperCase() : '';
+    }
+    function analyticsDistance(distance) {
+      if (!Number.isFinite(distance) || distance < 0) return 'nao_identificada';
+      if (distance <= 10) return 'ate_10km';
+      if (distance <= 30) return '10_a_30km';
+      if (distance <= 50) return '30_a_50km';
+      return 'acima_50km';
+    }
+    function coverageCategory(drivers) {
+      let unknownDistance = false;
+      for (const driver of drivers) {
+        const phone = String(driver.phone || '').replace(/[^0-9]/g, '');
+        const internationalPhone = phone.length === 10 || phone.length === 11 ? '55' + phone : phone;
+        if (!/^55[0-9]{10,11}$/.test(internationalPhone)) continue;
+        if (!Number.isFinite(driver.distanceKm)) unknownDistance = true;
+        else if (driver.distanceKm <= 30) return 'com_parceiro_ate_30km';
+      }
+      return unknownDistance ? 'distancia_indisponivel' : 'sem_parceiro_ate_30km';
+    }
+    // Uma busca por município, não um evento por tecla ou por atualização do cache.
+    // Os 30 km são uma MÉTRICA de cobertura; não alteram a listagem existente.
+    function trackCitySearch(drivers) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+      if (!userLocation) {
+        lastSearchKey = '';
+        return;
+      }
+      if (gpsResolvingCity || analyticsSource !== 'sheet') return;
+      const city = customerCity();
+      if (city === UNKNOWN) return;
+      const method = searchMethod();
+      const key = city + '|' + method;
+      if (key === lastSearchKey) return;
+      const send = () => {
+        if (key === lastSearchKey || analyticsSource !== 'sheet' ||
+            customerCity() !== city || searchMethod() !== method || gpsResolvingCity) return;
+        lastSearchKey = key;
+        analyticsEvent('busca_cidade', {
+          cidade_busca: city,
+          metodo_busca: method,
+          cobertura_30km: coverageCategory(drivers)
+        });
+      };
+      if (userLocation.source === 'typed-city') searchTimer = setTimeout(send, 1000);
+      else send();
+    }
+
+    // Delegação para os cards dinâmicos, inclusive cliques nos ícones dos botões.
+    // Não lê nem transmite o href (contém telefone e, às vezes, coordenadas).
+    document.addEventListener('click', event => {
+      try {
+        const link = event.target.closest('a[data-ga4-contato]');
+        const card = link?.closest('article[data-ga4-card]');
+        if (!card || analyticsSource !== 'sheet') return;
+        const index = Number(card.getAttribute('data-ga4-card'));
+        const driver = analyticsCards[index];
+        const channel = link.getAttribute('data-ga4-contato');
+        if (!driver || !['whatsapp', 'telefone'].includes(channel)) return;
+        const id = driver.analyticsId || '';
+        const partnerId = id && analyticsIds.get(id) === 1 ? id : 'sem_id_unico';
+        // Cidade da base somente quando reconhecida na tabela oficial.
+        const providerCity = analyticsCity(driver.analyticsBaseCity) !== UNKNOWN
+          ? analyticsCity(driver.analyticsBaseCity) : analyticsCity(driver.region);
+        analyticsEvent('clique_contato', {
+          fornecedor_id: partnerId,
+          canal_contato: channel,
+          cidade_fornecedor: providerCity,
+          cidade_busca: customerCity(),
+          metodo_busca: searchMethod(),
+          faixa_distancia: analyticsDistance(driver.distanceKm),
+          posicao_card: 'p' + (index + 1)
+        });
+      } catch (_) {
+        // Não impede o WhatsApp ou a ligação, mesmo se houver erro de medição.
+      }
+    });
+
+    const CACHE_KEY = 'reboque-parceiros-v6';
     const CACHE_TTL = 120000;
-    function showDrivers(data) {
+    function showDrivers(data, source = 'fallback') {
+      analyticsSource = source;
+      analyticsIds = new Map();
+      if (source === 'sheet') {
+        for (const driver of data) {
+          if (driver.analyticsId) {
+            analyticsIds.set(driver.analyticsId, (analyticsIds.get(driver.analyticsId) || 0) + 1);
+          }
+        }
+      }
       allDrivers = data;
       mergeDriverRegionsToSuggestions();
       document.getElementById('drivers-list').removeAttribute('data-loading');
@@ -2192,7 +2323,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     async function loadDriversData() {
       let cached = null;
       try { const entry=JSON.parse(sessionStorage.getItem(CACHE_KEY));
-        if(entry && Date.now()-entry.time < CACHE_TTL && Array.isArray(entry.data)) {cached=entry.data; showDrivers(cached);}
+        if(entry && Date.now()-entry.time < CACHE_TTL && Array.isArray(entry.data)) {cached=entry.data; showDrivers(cached, 'sheet');}
       } catch (_) {}
       try { await loadPapa(); } catch(err) { if(!cached) showDrivers(fallbackDrivers); return; }
       if (!GOOGLE_SHEET_CSV_URL) {
@@ -2209,6 +2340,8 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
           if (results.data && results.data.length > 0) {
             allDrivers = results.data.map((row, index) => ({
               id: row.id || String(index + 1),
+              analyticsId: analyticsPartnerId(row.id),
+              analyticsBaseCity: row.cidade || '',
               name: row.nome || "Motorista Parceiro",
               phone: row.telefone || "",
               region: row.regiao || "",
@@ -2223,7 +2356,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
             allDrivers = fallbackDrivers;
           }
           if (results.data && results.data.length > 0) { try {sessionStorage.setItem(CACHE_KEY,JSON.stringify({time:Date.now(),data:allDrivers}));} catch (_) {} }
-          showDrivers(allDrivers);
+          showDrivers(allDrivers, results.data && results.data.length > 0 ? 'sheet' : 'fallback');
         },
         error: function(err) {
           console.error("Erro ao carregar planilha:", err);
@@ -2358,6 +2491,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         const titleText = userLocation.city ? ` de ${userLocation.city}` : " de Você";
         document.getElementById('list-title').innerHTML = `<svg class="w-5 h-5 text-emerald-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2Z"/></svg> Motoristas Mais Próximos${titleText}`;
         renderClientCards(filtered);
+        trackCitySearch(filtered);
         return;
       }
       // Caso contrário, se for busca livre por texto sem cidade mapeada:
@@ -2372,12 +2506,14 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         filtered = [...allDrivers];
       }
       renderClientCards(filtered);
+      trackCitySearch(filtered);
     }
     function optimizedPhoto(photo) {
       try { const url=new URL(photo); if(url.hostname==='drive.google.com' && url.pathname==='/thumbnail') {url.searchParams.set('sz','w240'); return url.href;} } catch (_) {}
       return photo;
     }
     function renderClientCards(drivers) {
+      analyticsCards = drivers;
       const listEl = document.getElementById('drivers-list');
       const countEl = document.getElementById('driver-count');
       countEl.innerText = `${drivers.length} prestador(es) disponível(is)`;
@@ -2404,7 +2540,7 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
         const waLink = `https://wa.me/${internationalPhone}?text=${message}`;
         const telLink = `tel:+${internationalPhone}`;
         return `
-          <article class="bg-gray-800/70 border border-gray-700/70 rounded-2xl p-5 flex flex-col justify-between hover:border-amber-400/50 transition duration-200 shadow-md">
+          <article data-ga4-card="${index}" class="bg-gray-800/70 border border-gray-700/70 rounded-2xl p-5 flex flex-col justify-between hover:border-amber-400/50 transition duration-200 shadow-md">
             <div>
               <div class="flex items-start justify-between gap-3 mb-3">
                 <div class="flex items-center space-x-3">
@@ -2438,11 +2574,11 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
             </div>
             ${validPhone ? `
             <div class="grid grid-cols-2 gap-2">
-              <a href="${waLink}" target="_blank" rel="noopener"
+              <a data-ga4-contato="whatsapp" href="${waLink}" target="_blank" rel="noopener"
                  class="min-w-0 py-3 px-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-lg">
                 <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg> WhatsApp
               </a>
-              <a href="${telLink}"
+              <a data-ga4-contato="telefone" href="${telLink}"
                  class="min-w-0 py-3 px-2 bg-amber-400 hover:bg-amber-300 text-gray-900 text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-lg">
                 <svg class="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7l.7 3a2 2 0 0 1-.6 2.1L9 11a16 16 0 0 0 4 4l1.2-1.1a2 2 0 0 1 2.1-.6l3 .7a2 2 0 0 1 2.7 2.9Z"/></svg> Ligar
               </a>
@@ -2545,10 +2681,13 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       const latitude = position.coords.latitude;
       const longitude = position.coords.longitude;
       const accuracy = position.coords.accuracy;
+      gpsResolvingCity = true;
       userLocation = {lat:latitude,lng:longitude,source:"gps",accuracy,city:"",region:""};
       filterDrivers();
       const place = await reverseGeocode(latitude, longitude);
+      gpsResolvingCity = false;
       applyUserLocation(latitude, longitude, "gps", { accuracy, city: place.city, region: place.region });
+      analyticsEvent('resultado_gps', { metodo_busca: 'gps', status_gps: 'sucesso', cidade_busca: customerCity() });
       setGpsButtonLoading(false);
       if (place.city) {
         setGpsStatus("Localização identificada. Veja quais os reboques mais perto de você.", "success");
@@ -2582,7 +2721,9 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
       hideGpsStatus();
       try {
         const location = await getLocationByIP();
+        gpsResolvingCity = false;
         applyUserLocation(location.lat, location.lng, "ip", { city: location.city, region: location.region });
+        analyticsEvent('resultado_gps', { metodo_busca: 'ip', status_gps: 'aproximado', cidade_busca: customerCity() });
         setGpsButtonLoading(false);
         if (location.city) {
           setGpsStatus("Localização identificada. Veja quais os reboques mais perto de você.", "success");
@@ -2590,6 +2731,8 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
           hideGpsStatus();
         }
       } catch (error) {
+        gpsResolvingCity = false;
+        analyticsEvent('resultado_gps', { status_gps: 'falha', metodo_busca: 'indisponivel' });
         console.error("Falha nos métodos automáticos de localização:", reason, error);
         setGpsButtonLoading(false);
         setGpsStatus("Não foi possível identificar sua localização. Digite sua cidade na busca.", "error");
@@ -2599,6 +2742,10 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     }
     function useGPS() {
       if (locationRequestInProgress) return;
+      analyticsEvent('clique_gps');
+      lastSearchKey = '';
+      clearTimeout(searchTimer);
+      gpsResolvingCity = true;
       locationRequestInProgress = true;
       setGpsButtonLoading(true);
       hideGpsStatus();
